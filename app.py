@@ -19,6 +19,7 @@ import pronotepy
 import pronotepy.dataClasses as dc
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
@@ -48,7 +49,10 @@ def _user_file(email: str) -> Path:
     eh = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:24]
     return USERS_DIR / f"{eh}.json"
 
-app = FastAPI(title="Pronote Coach Multi-User API", version="2.0.0")
+app = FastAPI(title="Pronote Coach Multi-User API", version="2.1.0")
+
+# Compress all JSON/HTML payloads (~80% smaller transfer on mobile 4G!)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 # Allow Capacitor Android/iOS WebView & PWA origins
 app.add_middleware(
@@ -483,6 +487,17 @@ def health():
     return {"status": "ok"}
 
 
+def _pack_me_payload(sdir: Path, data: Optional[dict] = None) -> dict:
+    if data is None:
+        data = json.loads((sdir / "pronote_data.json").read_text(encoding="utf-8"))
+    tasks = json.loads((sdir / "coach_tasks.json").read_text(encoding="utf-8")) if (sdir / "coach_tasks.json").exists() else []
+    data["coach_tasks"] = tasks
+    data["has_gemini_key"] = bool(_get_gemini_key(sdir))
+    data["pronote_linked"] = (sdir / "credentials.json").exists()
+    data["vault"] = _export_session_vault(sdir)
+    return data
+
+
 # ---------- Auth Routes (Email + Password & Multi-User QR) ----------
 @app.post("/api/auth/register")
 def auth_register(req: EmailRegisterReq):
@@ -527,7 +542,7 @@ def auth_register(req: EmailRegisterReq):
     (sdir / "pronote_data.json").write_text(json.dumps(initial_data, indent=2, ensure_ascii=False), encoding="utf-8")
     (sdir / "coach_tasks.json").write_text("[]", encoding="utf-8")
 
-    return {"ok": True, "token": session_token, "student": initial_data["student"], "pronote_linked": False}
+    return {"ok": True, "token": session_token, "student": initial_data["student"], "pronote_linked": False, "data": _pack_me_payload(sdir, initial_data)}
 
 
 @app.post("/api/auth/login")
@@ -562,8 +577,8 @@ def auth_login(req: EmailLoginReq):
         (sdir / "pronote_data.json").write_text(json.dumps(initial_data, indent=2, ensure_ascii=False), encoding="utf-8")
         (sdir / "coach_tasks.json").write_text("[]", encoding="utf-8")
 
-    data = json.loads((sdir / "pronote_data.json").read_text(encoding="utf-8"))
-    return {"ok": True, "token": token, "student": data.get("student", {}), "pronote_linked": (sdir / "credentials.json").exists()}
+    packed = _pack_me_payload(sdir)
+    return {"ok": True, "token": token, "student": packed.get("student", {}), "pronote_linked": packed["pronote_linked"], "vault": packed["vault"], "data": packed}
 
 
 @app.post("/api/auth/qr-json")
@@ -587,7 +602,8 @@ def auth_qr_json(req: QrJsonLoginReq, x_session_token: str = Header(default=""))
         sdir.mkdir(parents=True, exist_ok=True)
         _save_session_creds(sdir, client)
         data = _sync_session_data(sdir, client)
-        return {"ok": True, "token": token, "student": data["student"], "pronote_linked": True, "vault": _export_session_vault(sdir)}
+        packed = _pack_me_payload(sdir, data)
+        return {"ok": True, "token": token, "student": packed["student"], "pronote_linked": True, "vault": packed["vault"], "data": packed}
     except HTTPException:
         raise
     except Exception as e:
@@ -620,7 +636,8 @@ async def auth_qr_image(pin: str = Form(...), file: UploadFile = File(...), x_se
         sdir.mkdir(parents=True, exist_ok=True)
         _save_session_creds(sdir, client)
         data = _sync_session_data(sdir, client)
-        return {"ok": True, "token": token, "student": data["student"], "pronote_linked": True, "vault": _export_session_vault(sdir)}
+        packed = _pack_me_payload(sdir, data)
+        return {"ok": True, "token": token, "student": packed["student"], "pronote_linked": True, "vault": packed["vault"], "data": packed}
     except HTTPException:
         raise
     except Exception as e:

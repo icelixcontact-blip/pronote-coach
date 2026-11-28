@@ -936,6 +936,8 @@
     }
 
     function openAuthModal(mode) {
+      // Pre-warm TCP/TLS connection to backend while user types PIN or email
+      fetch(getApiBase() + '/health').catch(() => {});
       document.getElementById('login-status').className = 'status-msg';
       document.getElementById('auth-modal').classList.add('open');
       if (mode === 'qr') {
@@ -984,6 +986,17 @@
       document.getElementById('login-status').className = 'status-msg';
     }
 
+    function enterAppWithData(payload) {
+      appData = payload;
+      if (payload.vault) saveVault(payload.vault);
+      localStorage.setItem('pc_cached_data', JSON.stringify(payload));
+      closeAuthModal();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+      document.getElementById('mobile-nav').style.display = window.innerWidth <= 900 ? 'grid' : 'none';
+      renderAll(payload);
+    }
+
     async function submitEmailAuth() {
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
@@ -1005,8 +1018,9 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Erreur de connexion');
         localStorage.setItem('pc_token', data.token);
-        closeAuthModal();
-        initApp();
+        if (data.vault) saveVault(data.vault);
+        if (data.data) enterAppWithData(data.data);
+        else { closeAuthModal(); initApp(); }
       } catch (e) {
         showLoginStatus('❌ ' + e.message, 'err');
       } finally {
@@ -1033,7 +1047,7 @@
         html5QrScanner = new Html5Qrcode('qr-reader');
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 240 } },
+          { fps: 12, qrbox: { width: 240, height: 240 } },
           async (decodedText) => {
             await html5QrScanner.stop();
             readerEl.style.display = 'none';
@@ -1047,19 +1061,19 @@
     }
 
     async function loginWithQrJson(qrJson, pin) {
-      showLoginStatus('Connexion à Pronote...', 'ok');
+      showLoginStatus('⚡ Connexion Pronote & import rapide...', 'ok');
       try {
         const res = await fetch(getApiBase() + '/api/auth/qr-json', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Session-Token': getToken() },
+          headers: { 'Content-Type': 'application/json', 'X-Session-Token': getToken(), 'X-Pronote-Vault': getVault() },
           body: JSON.stringify({ qr_json: qrJson, pin })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Erreur connexion');
         localStorage.setItem('pc_token', data.token);
         if (data.vault) saveVault(data.vault);
-        closeAuthModal();
-        initApp();
+        if (data.data) enterAppWithData(data.data);
+        else { closeAuthModal(); initApp(); }
       } catch (e) {
         document.getElementById('btn-start-cam').disabled = false;
         showLoginStatus('❌ ' + e.message, 'err');
@@ -1073,11 +1087,36 @@
       if (!fileInput.files.length) { showLoginStatus('Choisis la capture d\'écran du QR Code !', 'err'); return; }
       const btn = document.getElementById('btn-upload-qr');
       btn.disabled = true;
-      showLoginStatus('Lecture du QR Code et connexion...', 'ok');
+      const file = fileInput.files[0];
+
+      // FAST PATH: decode QR locally in browser (~50ms, sends 150 bytes instead of uploading 5MB image!)
+      try {
+        showLoginStatus('⚡ Lecture instantanée du QR Code...', 'ok');
+        const tempId = 'qr-file-decoder';
+        let tempDiv = document.getElementById(tempId);
+        if (!tempDiv) {
+          tempDiv = document.createElement('div');
+          tempDiv.id = tempId;
+          tempDiv.style.display = 'none';
+          document.body.appendChild(tempDiv);
+        }
+        const scanner = new Html5Qrcode(tempId);
+        const decodedText = await scanner.scanFile(file, false);
+        scanner.clear();
+        if (decodedText && decodedText.trim().startsWith('{')) {
+          await loginWithQrJson(decodedText, pin);
+          btn.disabled = false;
+          return;
+        }
+      } catch (localErr) {
+        // Fallback silently to server-side OpenCV decoder for difficult/blurry images
+      }
+
+      showLoginStatus('Envoi sécurisé & connexion à Pronote...', 'ok');
       try {
         const fd = new FormData();
         fd.append('pin', pin);
-        fd.append('file', fileInput.files[0]);
+        fd.append('file', file);
         const res = await fetch(getApiBase() + '/api/auth/qr-image', {
           method: 'POST',
           headers: { 'X-Session-Token': getToken(), 'X-Pronote-Vault': getVault() },
@@ -1087,8 +1126,8 @@
         if (!res.ok) throw new Error(data.detail || 'Erreur connexion');
         localStorage.setItem('pc_token', data.token);
         if (data.vault) saveVault(data.vault);
-        closeAuthModal();
-        initApp();
+        if (data.data) enterAppWithData(data.data);
+        else { closeAuthModal(); initApp(); }
       } catch (e) {
         showLoginStatus('❌ ' + e.message, 'err');
       } finally { btn.disabled = false; }
@@ -1339,10 +1378,18 @@
       });
     }
 
-    /* ---------- TASKS & CHAT ---------- */
+    /* ---------- TASKS (OPTIMISTIC INSTANT UI) & CHAT ---------- */
     async function toggleTask(id, kind) {
-      await apiFetch('/api/tasks/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, kind }) });
-      initApp();
+      if (appData) {
+        const list = kind === 'coach' ? (appData.coach_tasks || []) : (appData.homework || []);
+        const item = list.find(x => x.id === id);
+        if (item) {
+          item.done = !item.done;
+          localStorage.setItem('pc_cached_data', JSON.stringify(appData));
+          renderAll(appData);
+        }
+      }
+      apiFetch('/api/tasks/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, kind }) }).catch(() => {});
     }
     async function addCustomTask() {
       const subj = document.getElementById('new-task-subject').value.trim() || 'RÉVISION';
