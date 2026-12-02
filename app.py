@@ -6,8 +6,10 @@ import os
 import re
 import secrets
 import shutil
+import smtplib
 import tempfile
 import uuid
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Optional
 
@@ -481,6 +483,40 @@ class ApiKeyReq(BaseModel):
     api_key: str
 
 
+class ForgotPasswordReq(BaseModel):
+    email: str
+
+
+class ResetPasswordReq(BaseModel):
+    email: str
+    code: str
+    new_password: str
+
+
+def _send_reset_email(to_email: str, code: str) -> bool:
+    host = os.environ.get("SMTP_HOST", "").strip()
+    user = os.environ.get("SMTP_USER", "").strip()
+    password = os.environ.get("SMTP_PASS", "").strip()
+    port = int(os.environ.get("SMTP_PORT", "587"))
+    sender = os.environ.get("SMTP_FROM", user or "noreply@pronote-coach.app").strip()
+    if not host or not user or not password:
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = f"Pronote Coach - Code de réinitialisation : {code}"
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg.set_content(
+        f"Bonjour,\n\nVoici ton code pour réinitialiser ton mot de passe Pronote Coach : {code}\n"
+        "Ce code est valable 15 minutes.\n\nSi tu n'es pas à l'origine de cette demande, ignore cet email."
+    )
+    with smtplib.SMTP(host, port, timeout=15) as server:
+        server.starttls()
+        server.login(user, password)
+        server.send_message(msg)
+    return True
+
+
 # ---------- Health Check (for Keep-Alive ping) ----------
 @app.get("/health")
 def health():
@@ -579,6 +615,56 @@ def auth_login(req: EmailLoginReq):
 
     packed = _pack_me_payload(sdir)
     return {"ok": True, "token": token, "student": packed.get("student", {}), "pronote_linked": packed["pronote_linked"], "vault": packed["vault"], "data": packed}
+
+
+@app.post("/api/auth/forgot-password")
+def forgot_password(req: ForgotPasswordReq):
+    uf = _user_file(req.email)
+    if not uf.exists():
+        # Always return generic ok to prevent email enumeration
+        return {"ok": True, "message": "Si un compte existe avec cet email, un code vient d'être envoyé."}
+
+    user_record = json.loads(uf.read_text(encoding="utf-8"))
+    code = f"{secrets.randbelow(1000000):06d}"
+    user_record["reset_code"] = code
+    user_record["reset_expires"] = time.time() + 900  # 15 min
+    uf.write_text(json.dumps(user_record, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    try:
+        sent = _send_reset_email(user_record["email"], code)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur d'envoi email : {e}")
+
+    if not sent:
+        raise HTTPException(
+            status_code=503,
+            detail="Service email non configuré sur le serveur (SMTP_HOST/SMTP_USER/SMTP_PASS manquants sur Render)."
+        )
+    return {"ok": True, "message": "Code envoyé par email (valable 15 minutes)."}
+
+
+@app.post("/api/auth/reset-password")
+def reset_password(req: ResetPasswordReq):
+    if len(req.new_password or "") < 6:
+        raise HTTPException(status_code=400, detail="Le mot de passe doit contenir au moins 6 caractères.")
+    uf = _user_file(req.email)
+    if not uf.exists():
+        raise HTTPException(status_code=400, detail="Code invalide ou expiré.")
+    user_record = json.loads(uf.read_text(encoding="utf-8"))
+    if (
+        not user_record.get("reset_code")
+        or not secrets.compare_digest(str(user_record["reset_code"]), req.code.strip())
+        or time.time() > float(user_record.get("reset_expires", 0))
+    ):
+        raise HTTPException(status_code=400, detail="Code invalide ou expiré.")
+
+    salt, pw_hash = _hash_password(req.new_password)
+    user_record["salt"] = salt
+    user_record["pw_hash"] = pw_hash
+    user_record.pop("reset_code", None)
+    user_record.pop("reset_expires", None)
+    uf.write_text(json.dumps(user_record, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {"ok": True, "message": "Mot de passe mis à jour. Tu peux te connecter."}
 
 
 @app.post("/api/auth/qr-json")

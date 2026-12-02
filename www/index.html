@@ -627,36 +627,36 @@
     <!-- Bento Features -->
     <section class="lp-section">
       <div class="lp-sec-head">
-        <h2>Conçu pour gagner des points, pas du stress.</h2>
-        <p>Une interface épurée sur ordinateur comme sur mobile.</p>
+        <h2>Tout ton espace scolaire au même endroit.</h2>
+        <p>Emploi du temps, notes et révisions sur ordinateur comme sur mobile.</p>
       </div>
       <div class="bento-grid">
         <div class="bento-card">
           <div class="bento-ic" style="background:#eef2ff;color:#4f46e5;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           </div>
-          <h3>Toute ta semaine en un coup d'œil</h3>
-          <p>Grille complète du lundi au vendredi, cours annulés grisés et évaluations mises en évidence automatiquement pour ne plus jamais être surpris.</p>
+          <h3>Semaine complète</h3>
+          <p>Grille du lundi au vendredi avec les cours annulés et les contrôles repérés automatiquement.</p>
         </div>
         <div class="bento-card">
           <div class="bento-ic" style="background:#ecfdf5;color:#059669;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
           </div>
-          <h3>Courbes de notes & objectifs</h3>
-          <p>Visualise ton évolution trimestre par trimestre, compare tes moyennes à celles de la classe et identifie instantanément les matières prioritaires.</p>
+          <h3>Courbes de notes</h3>
+          <p>Suivi de tes moyennes par matière et comparaison directe avec la moyenne de classe.</p>
         </div>
         <div class="bento-card">
           <div class="bento-ic" style="background:#fdf2f8;color:#db2777;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>Un tuteur IA qui connaît tes cours</h3>
-          <p>Demande un plan de révision sur mesure, fais vérifier ton travail ou entraîne-toi avec des quiz interactifs 24h/24.</p>
+          <h3>Assistant de révision</h3>
+          <p>Aide sur tes exercices, fiches synthétiques et quiz ciblés sur tes prochains devoirs.</p>
         </div>
       </div>
     </section>
 
     <footer class="lp-footer">
-      <strong>Pronote Coach IA</strong> • Gratuit pour tous les élèves sur PC et mobile.
+      <strong>Pronote Coach</strong> • PC & mobile
     </footer>
   </div>
 
@@ -665,11 +665,11 @@
     <div class="auth-modal">
       <button class="modal-close" onclick="closeAuthModal()">✕</button>
       <h2 id="auth-modal-title">Créer un compte</h2>
-      <p class="sub" id="auth-modal-sub">Connecte-toi avec ton email pour retrouver ton espace sur PC et téléphone.</p>
+      <p class="sub" id="auth-modal-sub">Connecte-toi avec ton email pour retrouver ta session sur PC et mobile.</p>
 
       <div class="auth-switcher">
-        <button class="auth-sw-btn active" id="sw-email" onclick="setAuthTab('email')">✉️ Email</button>
-        <button class="auth-sw-btn" id="sw-qr" onclick="setAuthTab('qr')">📷 QR Pronote</button>
+        <button class="auth-sw-btn active" id="sw-email" onclick="setAuthTab('email')">Email</button>
+        <button class="auth-sw-btn" id="sw-qr" onclick="setAuthTab('qr')">QR Pronote</button>
       </div>
 
       <!-- EMAIL AUTH PANEL -->
@@ -680,8 +680,13 @@
         </div>
         <label class="field-label">Adresse email</label>
         <input type="email" id="auth-email" class="input" placeholder="prenom@exemple.com" />
-        <label class="field-label">Mot de passe</label>
-        <input type="password" id="auth-password" class="input" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter') submitEmailAuth()" />
+        <div id="email-pass-group">
+          <label class="field-label">Mot de passe</label>
+          <input type="password" id="auth-password" class="input" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter') submitEmailAuth()" />
+        </div>
+        <div id="forgot-link-row" style="text-align:right;margin-top:-6px;margin-bottom:12px;display:none;">
+          <a href="#" style="font-size:0.8rem;color:var(--accent);font-weight:600;text-decoration:none;" onclick="openForgotPanel(event)">Mot de passe oublié ?</a>
+        </div>
         <button class="btn btn-primary" style="width:100%;" id="btn-email-submit" onclick="submitEmailAuth()">Créer mon compte</button>
 
         <p style="text-align:center;font-size:0.82rem;color:var(--muted);margin-top:14px;">
@@ -690,11 +695,27 @@
         </p>
       </div>
 
+      <!-- FORGOT PASSWORD PANEL -->
+      <div id="panel-forgot" style="display:none;">
+        <label class="field-label">Adresse email du compte</label>
+        <input type="email" id="forgot-email" class="input" placeholder="prenom@exemple.com" />
+        <div id="forgot-step2" style="display:none;">
+          <label class="field-label">Code à 6 chiffres reçu par email</label>
+          <input type="text" maxlength="6" id="forgot-code" class="input" placeholder="123456" />
+          <label class="field-label">Nouveau mot de passe</label>
+          <input type="password" id="forgot-newpass" class="input" placeholder="6 caractères minimum" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="btn-forgot-submit" onclick="submitForgotPassword()">Envoyer le code par email</button>
+        <p style="text-align:center;font-size:0.82rem;color:var(--muted);margin-top:14px;">
+          <a href="#" style="color:var(--accent);font-weight:700;text-decoration:none;" onclick="backToEmailLogin(event)">Retour à la connexion</a>
+        </p>
+      </div>
+
       <!-- PRONOTE QR AUTH PANEL -->
       <div id="panel-qr" style="display:none;">
         <div class="auth-switcher" style="margin-bottom:14px;">
-          <button class="auth-sw-btn active" id="tab-cam" onclick="setLoginMode('camera')">📷 Caméra</button>
-          <button class="auth-sw-btn" id="tab-img" onclick="setLoginMode('image')">🖼️ Capture</button>
+          <button class="auth-sw-btn active" id="tab-cam" onclick="setLoginMode('camera')">Caméra</button>
+          <button class="auth-sw-btn" id="tab-img" onclick="setLoginMode('image')">Capture d'écran</button>
         </div>
 
         <label class="field-label">1. Code PIN à 4 chiffres (choisi sur Pronote)</label>
@@ -702,12 +723,12 @@
 
         <div id="mode-camera">
           <div id="qr-reader" style="display:none;"></div>
-          <button class="btn btn-primary" style="width:100%;" id="btn-start-cam" onclick="startCameraScanner()">📷 Ouvrir la caméra</button>
+          <button class="btn btn-primary" style="width:100%;" id="btn-start-cam" onclick="startCameraScanner()">Ouvrir la caméra</button>
         </div>
 
         <div id="mode-image" style="display:none;">
           <input type="file" accept="image/*" id="login-qr-file" class="input" />
-          <button class="btn btn-primary" style="width:100%;" id="btn-upload-qr" onclick="loginWithQrImage()">🚀 Connecter mon Pronote</button>
+          <button class="btn btn-primary" style="width:100%;" id="btn-upload-qr" onclick="loginWithQrImage()">Connecter Pronote</button>
         </div>
       </div>
 
@@ -724,17 +745,17 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
           </span>
           <div class="brand-txt">
-            <strong>Pronote Coach IA</strong>
+            <strong>Pronote Coach</strong>
             <span>Espace Élève</span>
           </div>
         </div>
 
         <nav class="side-nav">
-          <button class="snav-btn active" data-tab="edt" onclick="switchTab('edt')">🗓️ Emploi du Temps</button>
-          <button class="snav-btn" data-tab="notes" onclick="switchTab('notes')">📊 Notes & Graphiques</button>
-          <button class="snav-btn" data-tab="todo" onclick="switchTab('todo')">✅ To-Do & Devoirs</button>
-          <button class="snav-btn" data-tab="chat" onclick="switchTab('chat')">💬 Prof Particulier IA</button>
-          <button class="snav-btn" data-tab="profile" onclick="switchTab('profile')">⚙️ Compte & Pronote</button>
+          <button class="snav-btn active" data-tab="edt" onclick="switchTab('edt')">Emploi du Temps</button>
+          <button class="snav-btn" data-tab="notes" onclick="switchTab('notes')">Notes & Graphiques</button>
+          <button class="snav-btn" data-tab="todo" onclick="switchTab('todo')">To-Do & Devoirs</button>
+          <button class="snav-btn" data-tab="chat" onclick="switchTab('chat')">Assistant</button>
+          <button class="snav-btn" data-tab="profile" onclick="switchTab('profile')">Compte & Pronote</button>
         </nav>
 
         <div class="side-footer">
@@ -742,7 +763,7 @@
             <strong id="side-student-name">Élève</strong>
             <span id="side-sync-status">Chargement...</span>
           </div>
-          <button class="btn btn-sm btn-primary" style="width:100%;" onclick="syncPronote()" id="sync-btn-pc">🔄 Synchroniser</button>
+          <button class="btn btn-sm btn-primary" style="width:100%;" onclick="syncPronote()" id="sync-btn-pc">Synchroniser</button>
         </div>
       </aside>
 
@@ -752,14 +773,14 @@
             <h1 id="student-name">Pronote Coach</h1>
             <p id="sync-status">Chargement...</p>
           </div>
-          <button class="btn btn-sm btn-primary" onclick="syncPronote()" id="sync-btn">🔄 Synchro</button>
+          <button class="btn btn-sm btn-primary" onclick="syncPronote()" id="sync-btn">Synchro</button>
         </div>
 
         <!-- Banner shown to Email users who haven't linked Pronote QR yet -->
         <div class="pronote-link-banner" id="pronote-link-banner">
           <div>
-            <strong style="color:#312e81;font-size:0.92rem;">🔗 Relie ton compte Pronote en 15 secondes</strong>
-            <div style="font-size:0.8rem;color:#4338ca;">Scanne ton QR Code Pronote une seule fois pour importer ton emploi du temps, tes devoirs et tes notes.</div>
+            <strong style="color:#312e81;font-size:0.92rem;">Relier ton compte Pronote</strong>
+            <div style="font-size:0.8rem;color:#4338ca;">Scanne ton QR Code Pronote une seule fois pour importer tes cours, devoirs et notes.</div>
           </div>
           <button class="btn btn-sm btn-primary" onclick="openAuthModal('qr')">Connecter Pronote →</button>
         </div>
@@ -769,12 +790,12 @@
           <div class="card">
             <div class="edt-toolbar">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <button class="btn btn-sm btn-ghost active-pill" id="btn-week-0" onclick="selectWeek(0)">📅 Cette semaine</button>
-                <button class="btn btn-sm btn-ghost" id="btn-week-1" onclick="selectWeek(1)">➡️ Semaine prochaine</button>
+                <button class="btn btn-sm btn-ghost active-pill" id="btn-week-0" onclick="selectWeek(0)">Cette semaine</button>
+                <button class="btn btn-sm btn-ghost" id="btn-week-1" onclick="selectWeek(1)">Semaine prochaine</button>
                 <span id="week-range-label" style="font-size:0.85rem;color:var(--muted);font-weight:600;"></span>
               </div>
               <div class="edt-legend">
-                <span><i class="legend-dot" style="background:#ef4444;"></i>Évaluation / Contrôle / CCF</span>
+                <span><i class="legend-dot" style="background:#ef4444;"></i>Évaluation / Contrôle</span>
                 <span><i class="legend-dot" style="background:#4f46e5;"></i>Cours</span>
                 <span><i class="legend-dot" style="background:#94a3b8;"></i>Annulé</span>
               </div>
@@ -803,7 +824,7 @@
           <div class="two-col" style="margin-bottom:18px;">
             <div class="card">
               <h2>
-                <span>📈 Courbe de Progression (/20)</span>
+                <span>Courbe de Progression (/20)</span>
                 <select id="subject-filter" class="input" style="width:auto;margin:0;padding:5px 10px;font-size:0.82rem;" onchange="renderProgressionChart()">
                   <option value="ALL">Toutes les matières</option>
                 </select>
@@ -811,13 +832,13 @@
               <div class="chart-box"><canvas id="chart-progression"></canvas></div>
             </div>
             <div class="card">
-              <h2>📊 Moyennes par Matière (Toi vs Classe)</h2>
+              <h2>Moyennes par Matière (Toi vs Classe)</h2>
               <div class="chart-box"><canvas id="chart-averages"></canvas></div>
             </div>
           </div>
 
           <div class="card">
-            <h2>🧾 Historique détaillé des Notes</h2>
+            <h2>Historique des Notes</h2>
             <div id="grades-detail-list"></div>
           </div>
         </section>
@@ -827,18 +848,18 @@
           <div class="two-col">
             <div class="card">
               <h2>
-                <span>📋 Super To-Do Coach</span>
+                <span>To-Do List</span>
                 <span id="coach-progress" style="font-size:0.82rem;color:var(--muted)"></span>
               </h2>
               <div style="display:flex;gap:6px;margin-bottom:12px;">
                 <input type="text" id="new-task-subject" class="input" style="margin:0;width:32%;padding:8px 10px;font-size:14px;" placeholder="Matière" />
-                <input type="text" id="new-task-title" class="input" style="margin:0;flex:1;padding:8px 10px;font-size:14px;" placeholder="Ajouter une révision..." onkeydown="if(event.key==='Enter') addCustomTask()" />
+                <input type="text" id="new-task-title" class="input" style="margin:0;flex:1;padding:8px 10px;font-size:14px;" placeholder="Ajouter une tâche..." onkeydown="if(event.key==='Enter') addCustomTask()" />
                 <button class="btn btn-sm btn-primary" onclick="addCustomTask()">+</button>
               </div>
               <div id="coach-list"></div>
             </div>
             <div class="card">
-              <h2>📚 Devoirs & Contrôles Pronote</h2>
+              <h2>Devoirs & Contrôles Pronote</h2>
               <div id="hw-list"></div>
             </div>
           </div>
@@ -848,23 +869,23 @@
         <section id="sec-chat" class="tab-section">
           <div class="card chat-card">
             <h2>
-              <span>✨ Ton Prof Particulier IA</span>
+              <span>Assistant scolaire</span>
               <button class="btn btn-sm btn-ghost" onclick="resetChat()">Nouveau chat</button>
             </h2>
             <div id="key-banner" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;margin-bottom:10px;font-size:0.82rem;color:#92400e;">
-              🔑 Ajoute une clé API gratuite dans <strong>⚙️ Compte</strong> pour activer le chat !
+              Ajoute une clé API dans <strong>Compte</strong> pour activer le chat.
             </div>
             <div class="chat-messages" id="chat-messages">
-              <div class="msg bot">Salut ! 👋 Comment puis-je t'aider aujourd'hui sur tes cours, tes devoirs ou tes révisions ?</div>
+              <div class="msg bot">Prêt. Pose ta question sur tes cours, devoirs ou contrôles.</div>
             </div>
             <div class="quick-chips">
-              <button class="chip" onclick="quickAsk('Analyse ma progression de notes et dis-moi quelles matières bosser en priorité')">📈 Analyser mes notes</button>
-              <button class="chip" onclick="quickAsk('Quelles sont mes prochaines évaluations et comment les réviser jour par jour ?')">📅 Plan révisions</button>
-              <button class="chip" onclick="quickAsk('Fais-moi un quiz rapide sur mon prochain contrôle')">🧠 Quiz rapide</button>
+              <button class="chip" onclick="quickAsk('Analyse mes notes et dis-moi quelles matières travailler en priorité')">Analyser mes notes</button>
+              <button class="chip" onclick="quickAsk('Quelles sont mes prochaines évaluations et quel est le plan de révision ?')">Plan de révision</button>
+              <button class="chip" onclick="quickAsk('Fais-moi un quiz de 5 questions sur mon prochain contrôle')">Quiz rapide</button>
             </div>
             <div class="chat-input-row">
               <input type="text" id="chat-input" placeholder="Pose ta question..." onkeydown="if(event.key==='Enter') sendMessage()" />
-              <button class="btn btn-primary" onclick="sendMessage()">➤</button>
+              <button class="btn btn-primary" onclick="sendMessage()">Envoyer</button>
             </div>
           </div>
         </section>
@@ -872,15 +893,15 @@
         <!-- TAB 5: PROFILE -->
         <section id="sec-profile" class="tab-section">
           <div class="card" style="max-width:540px;">
-            <h2>⚙️ Mon Compte & Pronote</h2>
+            <h2>Mon Compte & Pronote</h2>
             <p id="profile-info" style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;"></p>
-            <button class="btn btn-sm btn-primary" style="margin-bottom:18px;" onclick="openAuthModal('qr')">📷 Lier / Reconnecter mon QR Code Pronote</button>
+            <button class="btn btn-sm btn-primary" style="margin-bottom:18px;" onclick="openAuthModal('qr')">Lier / Reconnecter QR Code Pronote</button>
             <hr style="border-color:var(--border);margin-bottom:16px;" />
             <label class="field-label">Clé API personnelle (optionnelle)</label>
             <input type="password" id="profile-api-key" class="input" placeholder="AIza..." />
-            <button class="btn btn-sm btn-ghost" onclick="saveApiKeyFromProfile()" style="margin-bottom:18px;">Enregistrer la clé</button>
+            <button class="btn btn-sm btn-ghost" onclick="saveApiKeyFromProfile()" style="margin-bottom:18px;">Enregistrer</button>
             <hr style="border-color:var(--border);margin-bottom:16px;" />
-            <button class="btn btn-danger" style="width:100%;" onclick="logout()">🚪 Se déconnecter</button>
+            <button class="btn btn-danger" style="width:100%;" onclick="logout()">Se déconnecter</button>
           </div>
         </section>
       </main>
@@ -889,12 +910,18 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" id="mobile-nav" style="display:none;">
-    <button class="nav-btn active" data-tab="edt" onclick="switchTab('edt')"><span class="nav-icon">🗓️</span>EDT</button>
-    <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')"><span class="nav-icon">📊</span>Notes</button>
-    <button class="nav-btn" data-tab="todo" onclick="switchTab('todo')"><span class="nav-icon">✅</span>To-Do</button>
-    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')"><span class="nav-icon">💬</span>Coach</button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="nav-icon">⚙️</span>Compte</button>
+    <button class="nav-btn active" data-tab="edt" onclick="switchTab('edt')"><span class="nav-icon">EDT</span></button>
+    <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')"><span class="nav-icon">Notes</span></button>
+    <button class="nav-btn" data-tab="todo" onclick="switchTab('todo')"><span class="nav-icon">Devoirs</span></button>
+    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')"><span class="nav-icon">Chat</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="nav-icon">Compte</span></button>
   </nav>
+
+  <!-- Essential Cookies Banner -->
+  <div id="cookie-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:460px;margin:0 auto;background:#ffffff;border:1px solid #e4e4e7;border-radius:14px;padding:12px 16px;box-shadow:0 16px 40px -10px rgba(0,0,0,0.18);z-index:300;align-items:center;justify-content:space-between;gap:12px;font-size:0.8rem;color:#3f3f46;">
+    <span>Ce site utilise des cookies essentiels pour garder ta session connectée automatiquement.</span>
+    <button class="btn btn-sm btn-primary" style="flex-shrink:0;" onclick="acceptCookies()">OK</button>
+  </div>
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -925,9 +952,47 @@
     }
     fetch(getApiBase() + '/health').catch(() => {});
 
-    function getToken() { return localStorage.getItem('pc_token') || ''; }
-    function getVault() { return localStorage.getItem('pc_vault') || ''; }
-    function saveVault(v) { if (v) localStorage.setItem('pc_vault', v); }
+    function setCookie(name, value, days = 365) {
+      const exp = new Date(Date.now() + days * 864e5).toUTCString();
+      const sec = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${exp}; path=/; SameSite=Lax${sec}`;
+    }
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+    function deleteCookie(name) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+    }
+
+    function getToken() {
+      const t = localStorage.getItem('pc_token') || getCookie('pc_token') || '';
+      if (t && !localStorage.getItem('pc_token')) localStorage.setItem('pc_token', t);
+      return t;
+    }
+    function saveToken(t) {
+      if (!t) return;
+      localStorage.setItem('pc_token', t);
+      setCookie('pc_token', t, 365);
+    }
+    function getVault() {
+      const v = localStorage.getItem('pc_vault') || getCookie('pc_vault') || '';
+      if (v && !localStorage.getItem('pc_vault')) localStorage.setItem('pc_vault', v);
+      return v;
+    }
+    function saveVault(v) {
+      if (!v) return;
+      localStorage.setItem('pc_vault', v);
+      setCookie('pc_vault', v, 365);
+    }
+
+    function acceptCookies() {
+      setCookie('pc_cookies_ok', '1', 365);
+      document.getElementById('cookie-banner').style.display = 'none';
+    }
+    if (!getCookie('pc_cookies_ok')) {
+      document.getElementById('cookie-banner').style.display = 'flex';
+    }
 
     function showLoginStatus(msg, type) {
       const el = document.getElementById('login-status');
@@ -936,7 +1001,6 @@
     }
 
     function openAuthModal(mode) {
-      // Pre-warm TCP/TLS connection to backend while user types PIN or email
       fetch(getApiBase() + '/health').catch(() => {});
       document.getElementById('login-status').className = 'status-msg';
       document.getElementById('auth-modal').classList.add('open');
@@ -958,10 +1022,11 @@
       document.getElementById('sw-email').classList.toggle('active', tab === 'email');
       document.getElementById('sw-qr').classList.toggle('active', tab === 'qr');
       document.getElementById('panel-email').style.display = tab === 'email' ? 'block' : 'none';
+      document.getElementById('panel-forgot').style.display = 'none';
       document.getElementById('panel-qr').style.display = tab === 'qr' ? 'block' : 'none';
       if (tab === 'qr') {
         document.getElementById('auth-modal-title').textContent = 'Connexion QR Pronote';
-        document.getElementById('auth-modal-sub').textContent = 'Scanne ou importe ton QR Code officiel Pronote.';
+        document.getElementById('auth-modal-sub').textContent = 'Scanne ou importe ton QR Code Pronote.';
       } else {
         updateEmailModeUI();
       }
@@ -969,12 +1034,13 @@
 
     function updateEmailModeUI() {
       const isReg = emailMode === 'register';
-      document.getElementById('auth-modal-title').textContent = isReg ? 'Créer un compte gratuit' : 'Content de te revoir';
+      document.getElementById('auth-modal-title').textContent = isReg ? 'Créer un compte' : 'Se connecter';
       document.getElementById('auth-modal-sub').textContent = isReg
-        ? 'Connecte-toi avec ton email pour retrouver ton espace sur PC et téléphone.'
-        : 'Entre ton email et ton mot de passe pour accéder à ton espace.';
+        ? 'Connecte-toi avec ton email pour retrouver ta session sur PC et mobile.'
+        : 'Entre ton email et ton mot de passe.';
       document.getElementById('email-name-group').style.display = isReg ? 'block' : 'none';
-      document.getElementById('btn-email-submit').textContent = isReg ? 'Créer mon compte →' : 'Se connecter →';
+      document.getElementById('forgot-link-row').style.display = isReg ? 'none' : 'block';
+      document.getElementById('btn-email-submit').textContent = isReg ? 'Créer mon compte' : 'Se connecter';
       document.getElementById('email-toggle-text').textContent = isReg ? 'Déjà inscrit ?' : 'Pas encore de compte ?';
       document.getElementById('email-toggle-link').textContent = isReg ? 'Se connecter' : 'Créer un compte';
     }
@@ -984,6 +1050,69 @@
       emailMode = emailMode === 'register' ? 'login' : 'register';
       updateEmailModeUI();
       document.getElementById('login-status').className = 'status-msg';
+    }
+
+    let forgotStep = 1;
+    function openForgotPanel(e) {
+      e.preventDefault();
+      forgotStep = 1;
+      document.getElementById('panel-email').style.display = 'none';
+      document.getElementById('panel-forgot').style.display = 'block';
+      document.getElementById('forgot-step2').style.display = 'none';
+      document.getElementById('forgot-email').value = document.getElementById('auth-email').value.trim();
+      document.getElementById('btn-forgot-submit').textContent = 'Envoyer le code par email';
+      document.getElementById('auth-modal-title').textContent = 'Mot de passe oublié';
+      document.getElementById('auth-modal-sub').textContent = 'Un code à 6 chiffres va être envoyé à ton adresse email.';
+      document.getElementById('login-status').className = 'status-msg';
+    }
+    function backToEmailLogin(e) {
+      e.preventDefault();
+      document.getElementById('panel-forgot').style.display = 'none';
+      document.getElementById('panel-email').style.display = 'block';
+      emailMode = 'login';
+      updateEmailModeUI();
+      document.getElementById('login-status').className = 'status-msg';
+    }
+    async function submitForgotPassword() {
+      const email = document.getElementById('forgot-email').value.trim();
+      if (!email) { showLoginStatus('Entre ton adresse email.', 'err'); return; }
+      const btn = document.getElementById('btn-forgot-submit');
+      btn.disabled = true;
+      try {
+        if (forgotStep === 1) {
+          const res = await fetch(getApiBase() + '/api/auth/forgot-password', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Erreur envoi email');
+          forgotStep = 2;
+          document.getElementById('forgot-step2').style.display = 'block';
+          btn.textContent = 'Valider le nouveau mot de passe';
+          showLoginStatus(data.message, 'ok');
+        } else {
+          const code = document.getElementById('forgot-code').value.trim();
+          const new_password = document.getElementById('forgot-newpass').value;
+          const res = await fetch(getApiBase() + '/api/auth/reset-password', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code, new_password })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Code invalide');
+          showLoginStatus(data.message, 'ok');
+          setTimeout(() => {
+            document.getElementById('panel-forgot').style.display = 'none';
+            document.getElementById('panel-email').style.display = 'block';
+            document.getElementById('auth-email').value = email;
+            emailMode = 'login';
+            updateEmailModeUI();
+          }, 900);
+        }
+      } catch (e) {
+        showLoginStatus(e.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function enterAppWithData(payload) {
@@ -1005,7 +1134,7 @@
 
       const btn = document.getElementById('btn-email-submit');
       btn.disabled = true;
-      showLoginStatus(emailMode === 'register' ? 'Création de ton compte...' : 'Connexion en cours...', 'ok');
+      showLoginStatus(emailMode === 'register' ? 'Création du compte...' : 'Connexion...', 'ok');
 
       try {
         const endpoint = emailMode === 'register' ? '/api/auth/register' : '/api/auth/login';
@@ -1017,12 +1146,12 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Erreur de connexion');
-        localStorage.setItem('pc_token', data.token);
+        saveToken(data.token);
         if (data.vault) saveVault(data.vault);
         if (data.data) enterAppWithData(data.data);
         else { closeAuthModal(); initApp(); }
       } catch (e) {
-        showLoginStatus('❌ ' + e.message, 'err');
+        showLoginStatus(e.message, 'err');
       } finally {
         btn.disabled = false;
       }
@@ -1071,6 +1200,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Erreur connexion');
         localStorage.setItem('pc_token', data.token);
+        saveToken(data.token);
         if (data.vault) saveVault(data.vault);
         if (data.data) enterAppWithData(data.data);
         else { closeAuthModal(); initApp(); }
@@ -1125,6 +1255,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Erreur connexion');
         localStorage.setItem('pc_token', data.token);
+        saveToken(data.token);
         if (data.vault) saveVault(data.vault);
         if (data.data) enterAppWithData(data.data);
         else { closeAuthModal(); initApp(); }
@@ -1412,6 +1543,8 @@
       localStorage.removeItem('pc_token');
       localStorage.removeItem('pc_vault');
       localStorage.removeItem('pc_cached_data');
+      deleteCookie('pc_token');
+      deleteCookie('pc_vault');
       showLoginScreen();
     }
     function appendMsg(role, text) {
