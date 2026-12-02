@@ -437,7 +437,28 @@
         font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 3px; font-family: inherit;
       }
       .nav-btn.active { color: var(--accent); }
-      .nav-icon { font-size: 1.2rem; }
+      .nav-icon { display: grid; place-items: center; }
+      .nav-icon svg { width: 20px; height: 20px; stroke-width: 2; }
+
+      /* Mobile-first simplified login & bottom-sheet modal */
+      .lp-nav { padding: 12px 16px; }
+      .lp-hero { padding: 34px 16px 28px; }
+      .lp-hero h1 { font-size: 2.05rem; margin-bottom: 12px; }
+      .lp-hero p.lead { font-size: 0.96rem; margin-bottom: 20px; }
+      .lp-cta-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .lp-cta-row .btn { width: 100%; min-height: 50px; font-size: 1rem; }
+      .mockup-shell { display: none; }
+      .lp-section { padding: 32px 16px; }
+
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .auth-modal {
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        padding: 22px 18px calc(24px + env(safe-area-inset-bottom));
+        max-height: 90dvh;
+      }
+      .auth-modal .btn { min-height: 48px; font-size: 0.98rem; }
+      .auth-modal .input { min-height: 48px; font-size: 16px; }
     }
 
     .pronote-link-banner {
@@ -578,8 +599,8 @@
           Connecte ton Pronote en quelques secondes. Retrouve toute ta semaine, visualise ta progression en graphiques et révise avec ton tuteur IA personnel.
         </p>
         <div class="lp-cta-row">
-          <button class="btn btn-lg btn-primary" onclick="openAuthModal('register')">Créer un compte gratuit →</button>
-          <button class="btn btn-lg btn-ghost" onclick="openAuthModal('login')">J'ai déjà un compte</button>
+          <button class="btn btn-lg btn-primary" onclick="openAuthModal('qr')">Scanner mon QR Pronote</button>
+          <button class="btn btn-lg btn-ghost" onclick="openAuthModal('login')">Connexion Email</button>
         </div>
         <div class="lp-sub-note">100 % gratuit • Connexion par email ou QR Code • Espace 100 % privé</div>
       </div>
@@ -679,10 +700,10 @@
           <input type="text" id="auth-name" class="input" placeholder="Ex : Ilyan" />
         </div>
         <label class="field-label">Adresse email</label>
-        <input type="email" id="auth-email" class="input" placeholder="prenom@exemple.com" />
+        <input type="email" id="auth-email" class="input" autocomplete="email" inputmode="email" placeholder="prenom@exemple.com" />
         <div id="email-pass-group">
           <label class="field-label">Mot de passe</label>
-          <input type="password" id="auth-password" class="input" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter') submitEmailAuth()" />
+          <input type="password" id="auth-password" class="input" autocomplete="current-password" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter') submitEmailAuth()" />
         </div>
         <div id="forgot-link-row" style="text-align:right;margin-top:-6px;margin-bottom:12px;display:none;">
           <a href="#" style="font-size:0.8rem;color:var(--accent);font-weight:600;text-decoration:none;" onclick="openForgotPanel(event)">Mot de passe oublié ?</a>
@@ -719,7 +740,7 @@
         </div>
 
         <label class="field-label">1. Code PIN à 4 chiffres (choisi sur Pronote)</label>
-        <input type="tel" maxlength="4" id="login-pin" class="input" placeholder="Ex : 1234" />
+        <input type="tel" maxlength="4" inputmode="numeric" pattern="[0-9]*" id="login-pin" class="input" placeholder="Ex : 1234" />
 
         <div id="mode-camera">
           <div id="qr-reader" style="display:none;"></div>
@@ -910,11 +931,26 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" id="mobile-nav" style="display:none;">
-    <button class="nav-btn active" data-tab="edt" onclick="switchTab('edt')"><span class="nav-icon">EDT</span></button>
-    <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')"><span class="nav-icon">Notes</span></button>
-    <button class="nav-btn" data-tab="todo" onclick="switchTab('todo')"><span class="nav-icon">Devoirs</span></button>
-    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')"><span class="nav-icon">Chat</span></button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="nav-icon">Compte</span></button>
+    <button class="nav-btn active" data-tab="edt" onclick="switchTab('edt')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      <span>EDT</span>
+    </button>
+    <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+      <span>Notes</span>
+    </button>
+    <button class="nav-btn" data-tab="todo" onclick="switchTab('todo')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <span>Devoirs</span>
+    </button>
+    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+      <span>Chat</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></span>
+      <span>Compte</span>
+    </button>
   </nav>
 
   <!-- Essential Cookies Banner -->
